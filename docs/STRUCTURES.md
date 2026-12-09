@@ -1,6 +1,14 @@
 # Generated structures
 
-MineMine adds villages to newly generated terrain. Existing blocks and saved progress are left in place. Lua plans are seeded and run on Luanti's map generator thread, so solo and native multiplayer use the same content.
+MineMine adds villages and rare underground dwarf workshops to newly generated terrain. Existing blocks and saved progress are left in place. Lua plans are seeded and run on Luanti's map generator thread, so solo and native multiplayer use the same content.
+
+## Dwarf workshops
+
+Deep in natural stone, between Y −384 and −64, a newly generated eligible chunk has a **1 in 512 chance to attempt** a 9 × 9 × 6 sealed workshop. The generator rejects caves and other non-stone blocks, so an attempt may place nothing. Each workshop has a stone-brick floor, cobble and mossy cobble walls, pine supports, torches, a coal-ore block in the wall, **1–3 working furnaces**, and a stocked chest. Some also have a second supply chest. Mine into the room to discover it; it is not connected to a cave by a guaranteed passage.
+
+The main chest always starts with coal, iron lumps and torches. It may also contain bread, a steel sword and one pickaxe. The pick is occasionally a **Masterwork Steel Pickaxe**, a loot-only variant of the ordinary steel pick. Its tiny brass mark glints on a two-frame icon and wield sprite; mining speed, durability, damage, break sound and tool groups are inherited from the stock steel pick. It has no crafting recipe. Chest contents are generated once and do not refill after looting or restarting.
+
+Set `minemine_dwarf_workshop_one_in = 512` in `minetest.conf` to tune the attempt rate. `1` attempts every eligible deep chunk; `0` disables workshops. The default is deliberately very rare. Only newly generated chunks can gain a workshop; changing the setting does not retrofit explored terrain.
 
 Villages have **1–6 homes with beds** and **0–3 workplaces** selected from a shop, chapel, smithy and barn. Roads connect the buildings to a small square. Home dimensions, rooflines, lot assignments, beds, occupations and chest contents vary by seed. Chests may be empty or hold up to two modest stacks such as bread, torches, seed or coal. Loot does not refill when the chest is reopened. The shops are scenery and storage for now; there are no villagers or trades.
 

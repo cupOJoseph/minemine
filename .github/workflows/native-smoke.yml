@@ -93,7 +93,7 @@ jobs:
           cmake -S vendor/native -B runtime/native-build -G Ninja -DBUILD_CLIENT=FALSE -DBUILD_SERVER=TRUE -DRUN_IN_PLACE=TRUE -DCMAKE_BUILD_TYPE=Release
           cmake --build runtime/native-build -j 2
           vendor/native/bin/luantiserver --version
-      - name: Test generated villages in the pinned engine
+      - name: Test generated villages and dwarf workshops in the pinned engine
         run: node scripts/test-structures-native.mjs
       - name: Start world with wallet and town mods
         run: |

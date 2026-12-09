@@ -146,6 +146,12 @@ The [account and admin plan](ACCOUNTS_ADMIN.md) records the identity, billing, p
 
 O03/O04 admission controls: an allowlisted admin with a fresh wallet signature can suspend or restore a redeemed wallet's beta admission from its player profile. A suspended wallet cannot redeem another code, receive a new native ticket, or open a new game proxy connection. The action closes its existing proxy links and removes its native grant so the wallet-auth mod kicks it on its next two-second check. The admission and wallet-targeted audit event persist across restarts; restoration reuses the original admission. [Exact-head native run 41520713855](https://github.com/cupOJoseph/minemine/actions/runs/41520713855) passed the admin desktop/mobile Chromium check and two-wallet native sequence. The beta gate remains off by default; deployed-world QA remains before enabling it publicly.
 
+## Milestone 5d — Generated world discoveries
+
+| ID | Status | Task and acceptance criteria | Depends on |
+| --- | --- | --- | --- |
+| W01 | IMPLEMENTED LOCALLY; RELEASE GATE | Rare, sealed dwarf workshops generate in newly explored natural stone at Y −384 to −64. Rooms include 1–3 working furnaces, a stocked chest, optional supply chest, coal ore and lighting. The loot-only Masterwork Steel Pickaxe has a subtle two-frame glint and exactly the stock steel pick's tool capabilities and groups. A disposable native-world test verified generated rooms, fixture initialization, chest supplies, no crafting recipe, tool parity and that an emptied chest stays empty after a server restart. Browser gameplay, long-run rarity and a fresh multiplayer world remain to be checked before release. See [structures guide](STRUCTURES.md). | B04, S02 |
+
 ## Resume order
 
 1. Keep the working solo playtest available at https://cupojoseph.github.io/minemine/. Core gameplay and persisted edits passed; do not rebuild just to resume QA.

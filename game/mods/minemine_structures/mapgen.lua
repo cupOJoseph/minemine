@@ -3,6 +3,10 @@ local api = dofile(modpath .. "/planner.lua")
 local village = assert(loadfile(modpath .. "/village.lua"))(modpath, api)
 village.load_templates()
 api.register(village.definition)
+local dwarf = dofile(modpath .. "/dwarf_workshop.lua")
+core.register_on_generated(function(vm, minp, maxp, blockseed)
+    dwarf.generate(vm, minp, maxp, blockseed)
+end)
 
 local surfaces = {}
 local water_level = tonumber(core.get_mapgen_setting("water_level")) or 1

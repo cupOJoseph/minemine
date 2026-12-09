@@ -1,6 +1,7 @@
 -- Disposable engine test. A single-biome flat world isolates terrain selection
 -- from the engine's noise so the end-to-end assertion is deterministic.
 local style = core.settings:get("structures_probe_style") or "desert"
+local storage = core.get_mod_storage()
 local biome = style == "tundra" and "tundra" or "desert"
 local ground = style == "tundra" and "default:dirt_with_snow" or "default:sand"
 core.clear_registered_biomes()
@@ -49,6 +50,53 @@ end
 local function finish(style, homes, chests, fixtures)
     core.log("action", ("[structures_probe] PASS %s: %d homes, %d chests, %d biome fixtures"):format(style, #homes, #chests, #fixtures))
     core.request_shutdown("Structures probe complete")
+end
+
+local function check_dwarf_workshops(p1, p2)
+    local pick = assert(core.registered_tools["minemine_structures:masterwork_pick"])
+    local steel = assert(core.registered_tools["default:pick_steel"])
+    assert(core.serialize(pick.tool_capabilities) == core.serialize(steel.tool_capabilities),
+        "Masterwork pick must mine exactly like the stock steel pick")
+    assert(core.serialize(pick.groups) == core.serialize(steel.groups))
+    assert(pick.inventory_image.animation.type == "vertical_frames"
+        and pick.wield_image.animation.type == "vertical_frames")
+    assert(not core.get_craft_recipe("minemine_structures:masterwork_pick").items,
+        "Masterwork pick must only be found as loot")
+
+    local floors = core.find_nodes_in_area(p1, p2, {"default:stonebrick"})
+    local chests = core.find_nodes_in_area(p1, p2, {"default:chest"})
+    local furnaces = core.find_nodes_in_area(p1, p2, {"default:furnace"})
+    local pending = core.find_nodes_in_area(p1, p2, {
+        "minemine_structures:chest_pending", "minemine_structures:dwarf_chest_pending",
+        "minemine_structures:furnace_pending",
+    })
+    assert(#floors >= 81, "No underground workshop was generated; sample "
+        .. core.get_node({x = 0, y = -128, z = 0}).name)
+    assert(#chests >= 1 and #furnaces >= 1, "Workshop fixtures are missing")
+    assert(#pending == 0, "Workshop fixtures were not initialized")
+    local stocked, saved_chest = 0, nil
+    for _, pos in ipairs(chests) do
+        local inv = core.get_meta(pos):get_inventory()
+        assert(inv:get_size("main") == 32)
+        local contents = {}
+        for _, stack in ipairs(inv:get_list("main")) do
+            if not stack:is_empty() then contents[stack:get_name()] = stack:get_count() end
+        end
+        if contents["default:iron_lump"] then
+            assert(contents["default:coal_lump"] and contents["default:torch"],
+                "Workshop chest lost its basic mining supplies")
+            assert(not (contents["default:pick_steel"] and contents["minemine_structures:masterwork_pick"]))
+            stocked = stocked + 1
+            saved_chest = saved_chest or pos
+        end
+    end
+    assert(stocked >= 1, "Workshop chest was not filled")
+    storage:set_string("emptied_chest", core.pos_to_string(saved_chest))
+    core.get_meta(saved_chest):get_inventory():set_list("main", {})
+    assert(core.get_meta(saved_chest):get_inventory():is_empty("main"))
+    core.log("action", ("[structures_probe] PASS dwarf: %d workshop chests, %d furnaces, pick parity verified")
+        :format(stocked, #furnaces))
+    core.request_shutdown("Dwarf workshop probe complete")
 end
 
 local function check_workshop(on_complete)
@@ -107,6 +155,23 @@ local function check_workshop(on_complete)
 end
 
 core.register_on_mods_loaded(function()
+    if core.settings:get_bool("structures_probe_verify_existing", false) then
+        local pos = assert(core.string_to_pos(storage:get_string("emptied_chest")))
+        core.after(0, function()
+            core.emerge_area(pos, pos, function(_, action, remaining)
+                assert(action ~= core.EMERGE_CANCELLED and action ~= core.EMERGE_ERRORED)
+                if remaining ~= 0 then return end
+                core.after(0, function()
+                    core.load_area(pos, pos)
+                    assert(core.get_node(pos).name == "default:chest")
+                    assert(core.get_meta(pos):get_inventory():is_empty("main"), "Workshop loot refilled after restart")
+                    core.log("action", "[structures_probe] PASS dwarf restart: emptied chest stayed empty")
+                    core.request_shutdown("Dwarf persistence probe complete")
+                end)
+            end)
+        end)
+        return
+    end
     dofile(core.get_modpath("structures_probe") .. "/sprint.lua")
     check_workshop_permissions()
     local totals = {}
@@ -136,7 +201,12 @@ core.register_on_mods_loaded(function()
     end
     core.log("action", "[structures_probe] 960 repeated layouts checked in " .. table.concat(totals, ", "))
 
-    local p1, p2 = {x = -32, y = 10, z = -32}, {x = 47, y = 24, z = 47}
+    local p1, p2
+    if style == "dwarf" then
+        p1, p2 = {x = -32, y = -192, z = -32}, {x = 47, y = -65, z = 47}
+    else
+        p1, p2 = {x = -32, y = 10, z = -32}, {x = 47, y = 24, z = 47}
+    end
     core.after(0, function()
         local day = assert(core.registered_chatcommands.day)
         local time = core.get_timeofday()
@@ -148,6 +218,7 @@ core.register_on_mods_loaded(function()
             if remaining ~= 0 then return end
             core.after(0, function()
                 core.load_area(p1, p2)
+                if style == "dwarf" then return check_dwarf_workshops(p1, p2) end
                 local homes = core.find_nodes_in_area(p1, p2, {"beds:bed_bottom", "beds:fancy_bed_bottom"})
                 local chests = core.find_nodes_in_area(p1, p2, {"default:chest"})
                 local feature = style == "tundra" and "minemine_structures:hearth" or "default:water_source"

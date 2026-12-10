@@ -46,3 +46,22 @@ jobs:
           tar -xzf "$archive" -C "$directory"
           test -x "$directory/spacetimedb-cli"
           SPACETIME_CLI="$directory/spacetimedb-cli" npm run test:network:local --prefix spacetimedb
+  docs:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: docs/package-lock.json
+      - run: npm ci --prefix docs --no-audit --no-fund
+      - run: npm run build --prefix docs
+      - name: Verify Pages staging includes the guide
+        env:
+          REQUIRE_DOCS_BUILD: '1'
+          PAGES_SITE_DIR: ${{ runner.temp }}/minemine-docs-preflight
+        run: |
+          node scripts/prepare-pages-playtest.mjs --preflight
+          test -f "$PAGES_SITE_DIR/docs/index.html"
+          test -f "$PAGES_SITE_DIR/docs/core/protecting-blocks/index.html"

@@ -11,6 +11,12 @@ const preflight = process.argv.includes('--preflight');
 const target = process.env.PAGES_SITE_DIR ? path.resolve(process.env.PAGES_SITE_DIR) : path.join(root, 'runtime/pages-site');
 if (fs.existsSync(target)) throw new Error('Pages staging already exists; review it before replacing.');
 fs.mkdirSync(target, { recursive: true });
+const docsBuild = path.join(root, 'docs/build');
+if (fs.existsSync(path.join(docsBuild, 'index.html'))) {
+  fs.cpSync(docsBuild, path.join(target, 'docs'), { recursive: true });
+} else if (process.env.REQUIRE_DOCS_BUILD === '1') {
+  throw new Error('Build docs with npm run build --prefix docs before staging Pages.');
+}
 const hosting = path.join(root, 'playtest/hosting');
 const worker = fs.readFileSync(path.join(hosting, 'coi-serviceworker.js'));
 if (createHash('sha256').update(worker).digest('hex') !== 'e97bbac6017322d48aa54a5bc7ce473c725a4b7376ff245002e0ba71c3dcdd7e') throw new Error('Hosting dependency differs from the reviewed source.');

@@ -112,6 +112,10 @@ The one-time purchase protects x/z columns through all heights. Contract price a
 
 Town manager: `/town` now opens an in-game form for town creation, paid land claims, member invitations/removal and member acceptance/leaving. Form submissions call the existing server-side command handler; the native two-wallet probe drives form actions and checks protection and the private roster. [Native run 41544653777](https://github.com/cupOJoseph/minemine/actions/runs/41544653777) rendered readable owner panels in two connected Chromium clients and clicked **Claim here** after all nine paid columns were used. The server returned the insufficient-credit denial, kept the claim unchanged, and the screenshot showed the message. Browser clicks for creation and membership, native-client visuals and other-mod interactions remain. Direct chat commands remain available.
 
+## Proposed protection redesign
+
+Product direction (2026-12-10): add two placeable Protection blocks that define an inclusive 3D cuboid, named regions, per-region access commands, nonoverlap and spawn protection. Charge at placement and every 24 hours based on the account's total protected volume, with roughly one MINE point per block for the first 1,000 and a gradually rising marginal rate capped near ten. The exact pricing curve and billing/expiry policy require economy review. The current T01–T05 implementation is a one-time, all-height column prototype and does not satisfy this proposal. Track the replacement as planned until native tests prove volume, overlap, authorization, restart persistence, funding and failure handling. [Public design](content/core/protecting-blocks.md).
+
 ## Milestone 5 — MineMine landing and scale plan
 
 | ID | Status | Task and acceptance criteria | Depends on |
